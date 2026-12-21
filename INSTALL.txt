@@ -10,6 +10,8 @@ INSTALL
 4. Open VPX. In Settings > Plugins > LockbarButton, enable the plugin. In a running table, press F12 to open Settings. You can also enable it by setting Enable = 1 in the [Plugin.LockbarButton] section of VPinballX.ini while VPX is closed.
 5. Launch a supported VPMU table. By default, the star sits near the right edge. It stays dark burgundy while the lamp is off and takes on the lamp's color when it lights up.
 
+If the star is missing at startup, give the ROM time to reach attract mode. The star appears once LockbarButton can read the lamp outputs from VPMU. If your game accepts coins, the coin input responding is a good sign the ROM is ready.
+
 UPGRADE FROM ACTION BUTTON HUD
 
 With VPX closed, move the old actionbuttonhud folder out of plugins. In VPinballX.ini, rename [Plugin.ActionButtonHUD] to [Plugin.LockbarButton] to keep your position and size settings. If a [Plugin.LockbarButton] section already exists, copy your preferred settings into that section. Then install the new folder using the steps above.

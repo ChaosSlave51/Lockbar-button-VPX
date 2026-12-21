@@ -22,6 +22,8 @@ You need Windows x64, Visual Pinball X 10.9, and [VPMU](https://github.com/VPMUn
 
 5. Launch a supported SPIKE 2 table through VPMU. The star starts near the right edge, about three-quarters of the way down the playfield screen.
 
+**If the star is missing at startup**, give the ROM time to reach attract mode. The star appears once LockbarButton can read the lamp outputs from VPMU. If your game accepts coins, the coin input responding is a good sign the ROM is ready.
+
 ## Move or resize
 
 Open **F12 → Settings → Plugins → LockbarButton**. Turn on **Preview position** to hold the star lit while you adjust **Horizontal position**, **Vertical position**, and **Diameter**. Turn preview off to resume live lamp colors. The default diameter is 12% of the shorter edge of the playfield window, and you can adjust it from 1% to 30%. One set of settings applies across supported tables.

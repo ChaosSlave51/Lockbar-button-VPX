@@ -1,0 +1,23 @@
+LOCKBARBUTTON 0.2.2
+
+Requires Windows x64, Visual Pinball X 10.9, and VPMU for the SPIKE 2 table you want to play. Use borderless fullscreen or windowed mode.
+
+INSTALL
+
+1. Close Visual Pinball X and extract this ZIP.
+2. Press Win+R, paste %APPDATA%\VPinballX\10.9\plugins and press Enter. If you use a custom VPX preferences folder, open its plugins folder instead.
+3. Copy the entire LockbarButton folder from the ZIP into the plugins folder. The DLL and plugin.cfg go together inside LockbarButton.
+4. Open VPX. In Settings > Plugins > LockbarButton, enable the plugin. In a running table, press F12 to open Settings. You can also enable it by setting Enable = 1 in the [Plugin.LockbarButton] section of VPinballX.ini while VPX is closed.
+5. Launch a supported VPMU table. By default, the star sits near the right edge. It stays dark burgundy while the lamp is off and takes on the lamp's color when it lights up.
+
+UPGRADE FROM ACTION BUTTON HUD
+
+With VPX closed, move the old actionbuttonhud folder out of plugins. In VPinballX.ini, rename [Plugin.ActionButtonHUD] to [Plugin.LockbarButton] to keep your position and size settings. If a [Plugin.LockbarButton] section already exists, copy your preferred settings into that section. Then install the new folder using the steps above.
+
+MOVE OR RESIZE
+
+In F12 > Settings > Plugins > LockbarButton, turn on Preview position while adjusting Horizontal position, Vertical position, and Diameter. Turn Preview position off to resume live lamp colors. Size and position apply across supported tables.
+
+REMOVE
+
+Disable LockbarButton in VPX settings, or close VPX and remove the LockbarButton folder from plugins.

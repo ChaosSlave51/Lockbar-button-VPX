@@ -1,6 +1,6 @@
-LOCKBARBUTTON 0.2.2
+LOCKBARBUTTON 0.3.0
 
-Requires Windows x64, Visual Pinball X 10.9, and VPMU for the SPIKE 2 table you want to play. Use borderless fullscreen or windowed mode.
+Requires Windows x64 and Visual Pinball X 10.9 in borderless fullscreen or windowed mode. Use the bundled PinMAME plugin for supported Stern SAM games and VPMU for SPIKE 2 games.
 
 INSTALL
 
@@ -8,9 +8,9 @@ INSTALL
 2. Press Win+R, paste %APPDATA%\VPinballX\10.9\plugins and press Enter. If you use a custom VPX preferences folder, open its plugins folder instead.
 3. Copy the entire LockbarButton folder from the ZIP into the plugins folder. The DLL and plugin.cfg go together inside LockbarButton.
 4. Open VPX. In Settings > Plugins > LockbarButton, enable the plugin. In a running table, press F12 to open Settings. You can also enable it by setting Enable = 1 in the [Plugin.LockbarButton] section of VPinballX.ini while VPX is closed.
-5. Launch a supported VPMU table. By default, the star sits near the right edge. It stays dark burgundy while the lamp is off and takes on the lamp's color when it lights up.
+5. Launch a supported table. By default, the star sits near the right edge. It stays dark burgundy while the lamp is off and takes on the lamp's color when it lights up.
 
-If the star is missing at startup, give the ROM time to reach attract mode. The star appears once LockbarButton can read the lamp outputs from VPMU. If your game accepts coins, the coin input responding is a good sign the ROM is ready.
+If the star is missing at startup, give the ROM time to reach attract mode. The star appears once LockbarButton can read the lamp outputs. If your game accepts coins, the coin input responding is a good sign the ROM is ready.
 
 UPGRADE FROM ACTION BUTTON HUD
 

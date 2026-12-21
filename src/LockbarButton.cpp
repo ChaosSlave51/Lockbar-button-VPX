@@ -16,7 +16,9 @@ namespace {
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 
-// PinMAMEPlugin.h assigns resource 10 to the lamps exposed to VPinMAME scripts.
+// PinMAMEPlugin.h distinguishes normalized lamps from the compatibility feed.
+// The latter can emit binary 0/1 or modulated 0..255 levels for a SAM lamp.
+constexpr unsigned normalizedLampGroup = 3;
 constexpr unsigned vpmLampGroup = 10;
 constexpr auto bridgeId = "LockbarButton.ROMReader";
 constexpr std::array<unsigned, 3> standardLampIds{4, 5, 6};
@@ -26,6 +28,38 @@ constexpr std::array<std::string_view, 27> knownFamilies{
     "rush", "jb007", "jb60", "ff", "venom", "jaws", "jw", "uxm", "mtlr",
     "dnd", "kkong"
 };
+
+struct LampMapping {
+    std::array<unsigned, 3> rgb{};
+    unsigned white = 0;
+};
+
+LampMapping SamLampMapping(std::string_view rom) {
+    const auto separator = rom.find('_');
+    if (separator == std::string_view::npos)
+        return {};
+    const auto family = rom.substr(0, separator);
+    const auto revision = rom.substr(separator + 1);
+    const auto suffixStart = revision.find_first_not_of("0123456789");
+    if (revision.empty() || suffixStart == 0)
+        return {};
+    const auto suffix = suffixStart == std::string_view::npos ? std::string_view{} : revision.substr(suffixStart);
+    const bool premium = suffix == "h" || suffix == "hc" || (family == "mt" && suffix == "hb");
+    if (!premium && !suffix.empty() && suffix != "c")
+        return {};
+
+    // These are public PinMAME lamp IDs. SAM node-board IDs can differ from the
+    // lamp numbers shown in the service menus and from some DOF color orders.
+    if (family == "acd")
+        return premium ? LampMapping{{59, 60, 61}} : LampMapping{{63, 63, 63}};
+    if (family == "st")
+        return premium ? LampMapping{{78, 77, 76}} : LampMapping{{3, 3, 3}};
+    if (family == "mt" && premium)
+        return {{144, 142, 143}, 129};
+    if (family == "twd" && premium)
+        return {{122, 121, 120}};
+    return {};
+}
 
 const MsgPluginAPI* messages = nullptr;
 VPXPluginAPI* vpx = nullptr;
@@ -44,11 +78,12 @@ struct Game {
     bool active = false;
     bool sourcesDirty = true;
     bool romDirty = true;
-    bool sourcePresent = false;
+    unsigned sourceEndpoint = 0;
     Clock::time_point nextFrame{};
     Clock::time_point nextRomAttempt{};
     std::string rom;
     std::array<const StateDef*, 3> lamps{};
+    const StateDef* whiteLamp = nullptr;
     LampColor previous{};
     unsigned loggedChanges = 0;
     unsigned romAttempts = 0;
@@ -85,7 +120,7 @@ void RecordRom(std::string_view id) {
     }
 }
 
-// Older VPMU releases expose ROMName to the table interpreter but do not
+// Older emulator plugins expose ROMName to the table interpreter but do not
 // announce the game ID on the controller bus. This bridge only reads the
 // existing object after its live output sources have appeared.
 int singleton;
@@ -146,49 +181,82 @@ bool Complete(const std::array<const StateDef*, 3>& lamps) {
     return std::all_of(lamps.begin(), lamps.end(), [](const StateDef* lamp) { return lamp != nullptr; });
 }
 
-bool RefreshSources(unsigned vpmuId) {
+void RefreshSources() {
     const auto sources = ReadEntries<StateSrcId, GetStateSrcMsg>(getStateId);
-    for (const auto& source : sources) {
-        if (source.id.endpointId != vpmuId || source.id.resId != vpmLampGroup || !source.stateDefs)
+    const unsigned vpmu = messages->GetPluginEndpoint("VPMU");
+    const unsigned pinmame = messages->GetPluginEndpoint("PinMAME");
+    const auto findSource = [&](unsigned endpoint, unsigned group) {
+        return std::find_if(sources.begin(), sources.end(), [&](const StateSrcId& source) {
+            return endpoint && source.id.endpointId == endpoint && source.id.resId == group && source.stateDefs;
+        });
+    };
+    auto source = findSource(vpmu, vpmLampGroup);
+    const bool spike2 = source != sources.end();
+    if (!spike2)
+        source = findSource(pinmame, normalizedLampGroup);
+    const unsigned endpoint = source == sources.end() ? 0 : source->id.endpointId;
+    if (endpoint != game.sourceEndpoint) {
+        game.sourceEndpoint = endpoint;
+        game.rom.clear();
+        game.romDirty = true;
+        game.romAttempts = 0;
+        game.nextRomAttempt = {};
+    }
+
+    const auto previous = game.lamps;
+    game.lamps = {};
+    game.whiteLamp = nullptr;
+    if (!endpoint || (spike2 && IsHomeEdition(game.rom)))
+        return;
+
+    const LampMapping mapping = spike2
+        ? (IsKnownFamily(game.rom) ? LampMapping{standardLampIds} : LampMapping{})
+        : SamLampMapping(game.rom);
+    const int lampFormat = spike2 ? CTLPI_STATE_FORMAT_UINT8 : CTLPI_STATE_FORMAT_FLOAT;
+    std::array<const StateDef*, 3> named{}, numbered{};
+    for (unsigned i = 0; i < source->nStates; ++i) {
+        const auto& lamp = source->stateDefs[i];
+        if (!lamp.GetState || lamp.dataFormat != lampFormat)
             continue;
-        std::array<const StateDef*, 3> named{}, numbered{};
-        for (unsigned i = 0; i < source.nStates; ++i) {
-            const auto& lamp = source.stateDefs[i];
-            if (!lamp.GetState || lamp.dataFormat != CTLPI_STATE_FORMAT_UINT8)
-                continue;
+        if (spike2) {
             const int channel = NamedChannel(lamp.name);
             if (channel >= 0)
                 named[channel] = &lamp;
-            for (unsigned c = 0; c < numbered.size(); ++c) {
-                if (lamp.mappingId == standardLampIds[c])
-                    numbered[c] = &lamp;
-            }
         }
-        const auto previous = game.lamps;
-        if (IsHomeEdition(game.rom))
-            game.lamps = {};
-        else if (Complete(named))
-            game.lamps = named;
-        else if (IsKnownFamily(game.rom) && Complete(numbered))
-            game.lamps = numbered;
-        else
-            game.lamps = {};
-
-        if (Complete(game.lamps) && game.lamps != previous) {
-            std::string log = "Bound action RGB lamp IDs";
-            for (const auto* lamp : game.lamps)
-                log += " " + std::to_string(lamp->mappingId) + " [" + (lamp->name ? lamp->name : "") + "]";
-            Log(log);
+        for (unsigned c = 0; c < numbered.size(); ++c) {
+            if (mapping.rgb[c] && lamp.mappingId == mapping.rgb[c])
+                numbered[c] = &lamp;
         }
-        return true;
+        if (mapping.white && lamp.mappingId == mapping.white)
+            game.whiteLamp = &lamp;
     }
-    game.lamps = {};
-    return false;
+    game.lamps = Complete(named) ? named : numbered;
+    if (Complete(game.lamps) && game.lamps != previous) {
+        std::string log = "Bound action RGB lamp IDs";
+        for (const auto* lamp : game.lamps)
+            log += " " + std::to_string(lamp->mappingId) + " [" + (lamp->name ? lamp->name : "") + "]";
+        if (game.whiteLamp)
+            log += " plus white " + std::to_string(game.whiteLamp->mappingId);
+        Log(log);
+    }
 }
 
-void ReadRom(unsigned vpmuId) {
+std::uint8_t ReadLamp(const StateDef& lamp) {
+    if (lamp.dataFormat == CTLPI_STATE_FORMAT_FLOAT) {
+        float brightness = 0.0f;
+        lamp.GetState(lamp.callContext, &brightness);
+        return brightness > 0.0f
+            ? static_cast<std::uint8_t>(std::min(brightness, 1.0f) * 255.0f + 0.5f)
+            : 0;
+    }
+    std::uint8_t brightness = 0;
+    lamp.GetState(lamp.callContext, &brightness);
+    return brightness;
+}
+
+void ReadRom() {
     for (const auto& controller : ReadEntries<ControllerDef, GetControllersMsg>(getControllersId)) {
-        if (controller.endpointId == vpmuId && controller.gameId) {
+        if (controller.endpointId == game.sourceEndpoint && controller.gameId) {
             RecordRom(controller.gameId);
             return;
         }
@@ -198,6 +266,12 @@ void ReadRom(unsigned vpmuId) {
             "On Error Resume Next\n"
             "Call CreatePluginObject(\"LockbarButton.ROMReader\").ReportROM(CStr(Controller.ROMName))\n"
             "On Error GoTo 0\n");
+        if (game.rom.empty()) {
+            vpx->RunScript(
+                "On Error Resume Next\n"
+                "Call CreatePluginObject(\"LockbarButton.ROMReader\").ReportROM(CStr(Controller.GameName))\n"
+                "On Error GoTo 0\n");
+        }
     }
 }
 
@@ -214,6 +288,7 @@ void OnGameEnd(unsigned, void*, void*) {
 void OnSourceChange(unsigned, void*, void*) {
     // Source pointers cease to be valid after the publisher's change event.
     game.lamps = {};
+    game.whiteLamp = nullptr;
     game.sourcesDirty = true;
     game.romDirty = true;
     game.romAttempts = 0;
@@ -230,19 +305,18 @@ void OnFrame(unsigned, void*, void*) {
     if (!game.active || now < game.nextFrame)
         return;
     game.nextFrame = now + 16ms;
-    const unsigned vpmuId = messages->GetPluginEndpoint("VPMU");
     if (game.sourcesDirty) {
         game.sourcesDirty = false;
-        game.sourcePresent = vpmuId && RefreshSources(vpmuId);
+        RefreshSources();
     }
-    if (game.sourcePresent && (game.romDirty || (game.rom.empty() && game.romAttempts < 4)) && now >= game.nextRomAttempt) {
+    if (game.sourceEndpoint && (game.romDirty || (game.rom.empty() && game.romAttempts < 4)) && now >= game.nextRomAttempt) {
         game.romDirty = false;
         ++game.romAttempts;
         game.nextRomAttempt = now + 1s;
-        ReadRom(vpmuId);
+        ReadRom();
         if (game.sourcesDirty) {
             game.sourcesDirty = false;
-            game.sourcePresent = RefreshSources(vpmuId);
+            RefreshSources();
         }
     }
     if (!Complete(game.lamps)) {
@@ -251,7 +325,12 @@ void OnFrame(unsigned, void*, void*) {
     }
     LampColor color{};
     for (unsigned c = 0; c < color.size(); ++c)
-        game.lamps[c]->GetState(game.lamps[c]->callContext, &color[c]);
+        color[c] = ReadLamp(*game.lamps[c]);
+    if (game.whiteLamp) {
+        const auto white = ReadLamp(*game.whiteLamp);
+        for (auto& level : color)
+            level = std::max(level, white);
+    }
     if (trace_Val && color != game.previous && game.loggedChanges < 16) {
         Log("RGB " + std::to_string(color[0]) + "," + std::to_string(color[1]) + "," + std::to_string(color[2]));
         ++game.loggedChanges;

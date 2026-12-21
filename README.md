@@ -1,6 +1,6 @@
 # LockbarButton for VPX
 
-LockbarButton puts the Stern SPIKE 2 Action Button lamp back in view when you zoom the lockdown bar out of the playfield. The star lens stays visible in dark burgundy while the lamp is off. When it lights up, the lens follows the ROM's color, brightness, and blink pattern.
+LockbarButton puts the Stern Fire or Action Button lamp back in view when you zoom the lockdown bar out of the playfield. The star lens stays visible in dark burgundy while the lamp is off. When it lights up, the lens follows the ROM's color, brightness, and blink pattern.
 
 <img src="src/ActionButtonStar.png" width="172" alt="Red LockbarButton star lens" />
 
@@ -8,7 +8,7 @@ LockbarButton puts the Stern SPIKE 2 Action Button lamp back in view when you zo
 
 ## Install
 
-You need Windows x64, Visual Pinball X 10.9, and [VPMU](https://github.com/VPMUnleashed/vpmu) configured for the table you want to play. Use borderless fullscreen or windowed mode.
+You need Windows x64 and Visual Pinball X 10.9 in borderless fullscreen or windowed mode. The four supported Stern SAM games use VPX's bundled PinMAME plugin. SPIKE 2 games use [VPMU](https://github.com/VPMUnleashed/vpmu).
 
 1. Close VPX and extract the ZIP.
 2. Press **Win+R**, enter `%APPDATA%\VPinballX\10.9\plugins`, and press Enter. If you use a custom VPX preferences directory, open its `plugins` folder.
@@ -20,9 +20,9 @@ You need Windows x64, Visual Pinball X 10.9, and [VPMU](https://github.com/VPMUn
    Enable = 1
    ```
 
-5. Launch a supported SPIKE 2 table through VPMU. The star starts near the right edge, about three-quarters of the way down the playfield screen.
+5. Launch a supported table. The star starts near the right edge, about three-quarters of the way down the playfield screen.
 
-**If the star is missing at startup**, give the ROM time to reach attract mode. The star appears once LockbarButton can read the lamp outputs from VPMU. If your game accepts coins, the coin input responding is a good sign the ROM is ready.
+**If the star is missing at startup**, give the ROM time to reach attract mode. The star appears once LockbarButton can read the lamp outputs. If your game accepts coins, the coin input responding is a good sign the ROM is ready.
 
 ## Move or resize
 
@@ -34,7 +34,26 @@ With VPX closed, move the old `actionbuttonhud` folder out of `plugins`. In `VPi
 
 ## Table support
 
-LockbarButton detects the running VPMU ROM and reads the cabinet lamp outputs. It includes mappings for these SPIKE 2 families when a compatible VPMU ROM set is running.
+LockbarButton detects the ROM set in use. Table mods that run the same set use the same lamp mapping.
+
+### Stern SAM via PinMAME
+
+| Game | ROM edition | PinMAME lamp IDs |
+| --- | --- | --- |
+| AC/DC | Pro | 63, single lamp |
+| AC/DC | Premium / LE, including Luci | 59, 60, 61 (R, G, B) |
+| Star Trek (Stern, 2013) | Pro | 3, single lamp |
+| Star Trek (Stern, 2013) | Premium / LE | 78, 77, 76 (R, G, B) |
+| Mustang | Premium / LE / Boss | 144, 142, 143 (R, G, B) and 129 (white) |
+| The Walking Dead | Premium / LE | 122, 121, 120 (R, G, B) |
+
+The HUD stays hidden on Mustang Pro and The Walking Dead Pro. A VPX table labeled Star Trek LE can still use a Pro ROM. Sets such as `st_162` use the single Fire lamp, and sets such as `st_161h` use the RGB lamp.
+
+The lamp addresses follow the [AC/DC Pro manual](https://www.sternpinball.com/wp-content/uploads/2019/06/ACDC_Pro_web.pdf#page=18), [AC/DC Luci manual](https://www.sternpinball.com/wp-content/uploads/2019/06/ACDC_Luci_web.pdf#page=18), and the PinMAME machine references for [Star Trek Pro](https://games.visualpinball.org/machines/stern-star-trek-pro-2013/), [Star Trek Premium / LE](https://games.visualpinball.org/machines/stern-star-trek-premium-limited-edition-2013/), [Mustang](https://games.visualpinball.org/machines/stern-mustang-premium-limited-edition-boss-2014/), and [The Walking Dead](https://games.visualpinball.org/machines/stern-the-walking-dead-premium-limited-edition-2014/).
+
+### Stern SPIKE 2 via VPMU
+
+These families have mappings for compatible VPMU ROM sets.
 
 | | | |
 | --- | --- | --- |
@@ -48,7 +67,7 @@ LockbarButton detects the running VPMU ROM and reads the cabinet lamp outputs. I
 | John Wick | The Uncanny X-Men | Metallica Remastered |
 | Dungeons & Dragons | King Kong: Myth of Terror Island | |
 
-The Jurassic Park and Star Wars Home Editions lack this button. ROM detection and lamp mapping were checked with Venom Pro and Godzilla. The current release was tested with Venom Pro on VPX 10.9 BGFX.
+The Jurassic Park and Star Wars Home Editions lack this button. ROM detection and lamp mapping were checked with Venom Pro and Godzilla on VPX 10.9 BGFX.
 
 ## Build from source
 

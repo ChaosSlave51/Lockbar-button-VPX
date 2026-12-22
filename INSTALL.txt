@@ -1,4 +1,4 @@
-LOCKBARBUTTON 0.3.0
+LOCKBARBUTTON 0.3.1
 
 Requires Windows x64 and Visual Pinball X 10.9 in borderless fullscreen or windowed mode. Use the bundled PinMAME plugin for supported Stern SAM games and VPMU for SPIKE 2 games.
 

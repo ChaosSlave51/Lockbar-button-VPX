@@ -204,7 +204,7 @@ void Overlay::Show(LampColor color, int xPercent, int yPercent, int sizePercent)
         playfield_ = nullptr;
         EnumWindows(FindPlayfield, reinterpret_cast<LPARAM>(&playfield_));
     }
-    if (!playfield_ || GetForegroundWindow() != playfield_ || IsIconic(playfield_)) {
+    if (!playfield_ || !IsWindowVisible(playfield_) || IsIconic(playfield_)) {
         Hide();
         return;
     }
@@ -250,9 +250,10 @@ void Overlay::Show(LampColor color, int xPercent, int yPercent, int sizePercent)
         position_ = position;
         color_ = color;
     }
+    // Windows keeps the owned overlay above the playfield as their group moves in the Z order.
     if (!visible_)
-        visible_ = SetWindowPos(window_, HWND_TOPMOST, 0, 0, 0, 0,
-            SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW) != FALSE;
+        visible_ = SetWindowPos(window_, nullptr, 0, 0, 0, 0,
+            SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_SHOWWINDOW) != FALSE;
 }
 
 void Overlay::Hide() {

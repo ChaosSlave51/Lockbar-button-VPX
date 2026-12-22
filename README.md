@@ -13,7 +13,7 @@ You need Windows x64 and Visual Pinball X 10.9 in borderless fullscreen or windo
 1. Close VPX and extract the ZIP.
 2. Press **Win+R**, enter `%APPDATA%\VPinballX\10.9\plugins`, and press Enter. If you use a custom VPX preferences directory, open its `plugins` folder.
 3. Copy the entire `LockbarButton` folder into `plugins`. Keep `plugin.cfg` and `plugin-lockbarbutton64.dll` together.
-4. In VPX, open **Settings → Plugins → LockbarButton** and enable it. You can reach Settings with **F12** while a table is running. To enable it through the INI, close VPX and add or update this section in the active `VPinballX.ini`.
+4. While a table is running, press **F12**, open **Plugins → LockbarButton**, and enable it. To enable it through the INI, close VPX and add or update this section in the active `VPinballX.ini`.
 
    ```ini
    [Plugin.LockbarButton]
@@ -26,7 +26,12 @@ You need Windows x64 and Visual Pinball X 10.9 in borderless fullscreen or windo
 
 ## Move or resize
 
-Open **F12 → Settings → Plugins → LockbarButton**. Turn on **Preview position** to hold the star lit while you adjust **Horizontal position**, **Vertical position**, and **Diameter**. Turn preview off to resume live lamp colors. The default diameter is 12% of the shorter edge of the playfield window, and you can adjust it from 1% to 30%. One set of settings applies across supported tables.
+1. Open **F12 → Plugins → LockbarButton**.
+2. Adjust **Horizontal position**, **Vertical position**, and **Diameter**. **Preview position** keeps the star lit while you adjust it.
+3. Turn **Preview position** off to resume live lamp colors.
+4. Select **Save changes → Save Globally** to keep the position and size across tables and VPX restarts. **Save as Table Override** applies the changes to the current table only.
+
+The default diameter is 12% of the shorter edge of the playfield window. You can adjust it from 1% to 30%.
 
 ## Upgrade from Action Button HUD
 

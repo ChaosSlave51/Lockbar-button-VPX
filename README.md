@@ -6,9 +6,15 @@ LockbarButton puts the Stern Fire or Action Button lamp back in view when you zo
 
 [**Download LockbarButton for Windows x64**](https://github.com/ChaosSlave51/Lockbar-button-VPX/releases/latest/download/LockbarButton-Windows-x64.zip)
 
+## What's new in 0.3.2
+
+- Fixed a VPMU brightness issue that could make the star look dark while the action button was lit. Verified in John Wick with the individual red, green, and blue lamp tests and All LED Test.
+- Fixed the star disappearing when focus moves to another VPX window. The overlay now follows the playfield window.
+- The supported Stern SAM titles are AC/DC, Star Trek, and The Walking Dead. See the [supported editions](#stern-sam-via-pinmame).
+
 ## Install
 
-You need Windows x64 and Visual Pinball X 10.9 in borderless fullscreen or windowed mode. The four supported Stern SAM games use VPX's bundled PinMAME plugin. SPIKE 2 games use [VPMU](https://github.com/VPMUnleashed/vpmu).
+You need Windows x64 and Visual Pinball X 10.9 in borderless fullscreen or windowed mode. Stern SAM games use VPX's bundled PinMAME plugin. SPIKE 2 games use [VPMU](https://github.com/VPMUnleashed/vpmu).
 
 1. Close VPX and extract the ZIP.
 2. Press **Win+R**, enter `%APPDATA%\VPinballX\10.9\plugins`, and press Enter. If you use a custom VPX preferences directory, open its `plugins` folder.
@@ -49,12 +55,11 @@ LockbarButton detects the ROM set in use. Table mods that run the same set use t
 | AC/DC | Premium / LE, including Luci | 59, 60, 61 (R, G, B) |
 | Star Trek (Stern, 2013) | Pro | 3, single lamp |
 | Star Trek (Stern, 2013) | Premium / LE | 78, 77, 76 (R, G, B) |
-| Mustang | Premium / LE / Boss | 144, 142, 143 (R, G, B) and 129 (white) |
 | The Walking Dead | Premium / LE | 122, 121, 120 (R, G, B) |
 
-The HUD stays hidden on Mustang Pro and The Walking Dead Pro. A VPX table labeled Star Trek LE can still use a Pro ROM. Sets such as `st_162` use the single Fire lamp, and sets such as `st_161h` use the RGB lamp.
+The Walking Dead Pro lacks a Fire button. A VPX table labeled Star Trek LE can still use a Pro ROM. Sets such as `st_162` use the single Fire lamp, and sets such as `st_161h` use the RGB lamp.
 
-The lamp addresses follow the [AC/DC Pro manual](https://www.sternpinball.com/wp-content/uploads/2019/06/ACDC_Pro_web.pdf#page=18), [AC/DC Luci manual](https://www.sternpinball.com/wp-content/uploads/2019/06/ACDC_Luci_web.pdf#page=18), and the PinMAME machine references for [Star Trek Pro](https://games.visualpinball.org/machines/stern-star-trek-pro-2013/), [Star Trek Premium / LE](https://games.visualpinball.org/machines/stern-star-trek-premium-limited-edition-2013/), [Mustang](https://games.visualpinball.org/machines/stern-mustang-premium-limited-edition-boss-2014/), and [The Walking Dead](https://games.visualpinball.org/machines/stern-the-walking-dead-premium-limited-edition-2014/).
+The lamp addresses follow the [AC/DC Pro manual](https://www.sternpinball.com/wp-content/uploads/2019/06/ACDC_Pro_web.pdf#page=18), [AC/DC Luci manual](https://www.sternpinball.com/wp-content/uploads/2019/06/ACDC_Luci_web.pdf#page=18), and the PinMAME machine references for [Star Trek Pro](https://games.visualpinball.org/machines/stern-star-trek-pro-2013/), [Star Trek Premium / LE](https://games.visualpinball.org/machines/stern-star-trek-premium-limited-edition-2013/), and [The Walking Dead](https://games.visualpinball.org/machines/stern-the-walking-dead-premium-limited-edition-2014/).
 
 ### Stern SPIKE 2 via VPMU
 

@@ -16,8 +16,8 @@ namespace {
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 
-// PinMAMEPlugin.h distinguishes normalized lamps from the compatibility feed.
-// The latter can emit binary 0/1 or modulated 0..255 levels for a SAM lamp.
+// PinMAMEPlugin.h defines normalized lamps as float values from 0 to 1.
+// The legacy feed can report either a binary 0/1 or a modulated byte.
 constexpr unsigned normalizedLampGroup = 3;
 constexpr unsigned vpmLampGroup = 10;
 constexpr auto bridgeId = "LockbarButton.ROMReader";
@@ -190,7 +190,9 @@ void RefreshSources() {
             return endpoint && source.id.endpointId == endpoint && source.id.resId == group && source.stateDefs;
         });
     };
-    auto source = findSource(vpmu, vpmLampGroup);
+    auto source = findSource(vpmu, normalizedLampGroup);
+    if (source == sources.end())
+        source = findSource(vpmu, vpmLampGroup);
     const bool spike2 = source != sources.end();
     if (!spike2)
         source = findSource(pinmame, normalizedLampGroup);
@@ -212,7 +214,8 @@ void RefreshSources() {
     const LampMapping mapping = spike2
         ? (IsKnownFamily(game.rom) ? LampMapping{standardLampIds} : LampMapping{})
         : SamLampMapping(game.rom);
-    const int lampFormat = spike2 ? CTLPI_STATE_FORMAT_UINT8 : CTLPI_STATE_FORMAT_FLOAT;
+    const int lampFormat = source->id.resId == normalizedLampGroup
+        ? CTLPI_STATE_FORMAT_FLOAT : CTLPI_STATE_FORMAT_UINT8;
     std::array<const StateDef*, 3> named{}, numbered{};
     for (unsigned i = 0; i < source->nStates; ++i) {
         const auto& lamp = source->stateDefs[i];

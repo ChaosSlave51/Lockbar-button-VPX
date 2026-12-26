@@ -6,7 +6,10 @@ LockbarButton puts the Stern Fire or Action Button lamp back in view when you zo
 
 [**Download LockbarButton for Windows x64**](https://github.com/ChaosSlave51/Lockbar-button-VPX/releases/latest/download/LockbarButton-Windows-x64.zip)
 
-See how far you've pulled back the analog plunger with a movable playfield meter. [Plunger Indicator for VPX](https://github.com/ChaosSlave51/plunger-indicator-VPX)
+## Other VPX plugins
+
+- See how far you've pulled back the analog plunger with a movable playfield meter. [Plunger Indicator for VPX](https://github.com/ChaosSlave51/plunger-indicator-VPX)
+- Put a rules card or reference image on the playfield and save its placement per table. [CheatSheet for VPX](https://github.com/ChaosSlave51/CheatSheet-VPX)
 
 ## What's new in 0.3.2
 
